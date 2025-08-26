@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Electricity Billing Form</title>
+</head>
+<body>
+
+  <h2>Electricity Billing Form</h2>
+
+  <form id="billingForm">
+    <label>Customer ID:</label>
+    <input type="text" name="customerId" required><br><br>
+
+    <label>Customer Name:</label>
+    <input type="text" name="customerName" required><br><br>
+
+    <label>Type of Connection:</label>
+    <select name="connectionType" required>
+      <option value="house">House</option>
+      <option value="commercial">Commercial</option>
+    </select><br><br>
+
+    <label>No. of Units:</label>
+    <input type="number" name="units" required placeholder="Enter units consumed"><br><br>
+
+    <label>Mode of Payment:</label>
+    <select name="paymentMode" required>
+      <option value="netbanking">Net Banking (+2.5%)</option>
+      <option value="creditcard">Credit Card (+3.5%)</option>
+    </select><br><br>
+
+    <button type="submit">Calculate Bill</button>
+  </form>
+
+  <div id="result"></div>
+
+  <h2>Tariff Chart</h2>
+  <table border="1" cellpadding="5">
+    <tr>
+      <th>No. of Units</th>
+      <th>House (₹)</th>
+      <th>Commercial (₹)</th>
+    </tr>
+    <tr>
+      <td>0 - 10</td>
+      <td>5</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>11 - 100</td>
+      <td>10</td>
+      <td>20</td>
+    </tr>
+    <tr>
+      <td>101 - 200</td>
+      <td>30</td>
+      <td>60</td>
+    </tr>
+    <tr>
+      <td>> 200</td>
+      <td>80</td>
+      <td>100</td>
+    </tr>
+  </table>
+
+  <script>
+    document.getElementById("billingForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      let customerId = document.querySelector("input[name='customerId']").value;
+      let customerName = document.querySelector("input[name='customerName']").value;
+      let connectionType = document.querySelector("select[name='connectionType']").value;
+      let units = parseInt(document.querySelector("input[name='units']").value);
+      let paymentMode = document.querySelector("select[name='paymentMode']").value;
+      let rate = 0;
+
+      // Tariff logic
+      if (units <= 10) {
+        rate = (connectionType === "house") ? 5 : 10;
+      } else if (units <= 100) {
+        rate = (connectionType === "house") ? 10 : 20;
+      } else if (units <= 200) {
+        rate = (connectionType === "house") ? 30 : 60;
+      } else {
+        rate = (connectionType === "house") ? 80 : 100;
+      }
+
+      let billAmount = units * rate;
+
+      // Extra charges based on payment mode
+      if (paymentMode === "netbanking") {
+        billAmount += billAmount * 0.025;
+      } else if (paymentMode === "creditcard") {
+        billAmount += billAmount * 0.035;
+      }
+
+      // Show result
+      document.getElementById("result").innerHTML = `
+        <h3>Bill Receipt</h3>
+        Customer ID: ${customerId} <br>
+        Customer Name: ${customerName} <br>
+        Connection Type: ${connectionType} <br>
+        Units Consumed: ${units} <br>
+        Payment Mode: ${paymentMode} <br>
+        <b>Total Bill Amount = ₹${billAmount.toFixed(2)} (including charges)</b>
+      `;
+    });
+  </script>
+
+</body>
+</html>
